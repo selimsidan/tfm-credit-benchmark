@@ -13,9 +13,8 @@ The workflow is designed for Google Colab and Google Drive. The recommended
 starting point is the 75k trial on CPU plus L4 or T4. The full workflow retains
 the original pilot gate and A100-class hardware checks for the 700k TabPFN run.
 
-> Project status: both experiment profiles are implemented, but benchmark
-> results have not yet been generated. This README will be extended with final
-> tables and plots after the signed Colab runs finish.
+The [75k trial results](#75k-trial-results) are complete. The 700k comparison is
+pending.
 
 ## Research question
 
@@ -35,6 +34,24 @@ uses 10,000 validation rows and 20,000 locked test rows sampled only from their
 corresponding signed full-benchmark partitions. It is intended to validate the
 complete comparison and measure attainable performance before expensive 700k
 runs are attempted.
+
+## 75k trial results
+
+All four runs used the same split of 75,000 training, 10,000 validation, and
+20,000 test loans. The held-out test set included 3,996 charge-offs (19.98%).
+
+| Model | ROC-AUC ↑ | PR-AUC ↑ | Log loss ↓ | Brier score ↓ | Colab hardware | Fit + tuning (s) | Score 20k rows (s) |
+|---|---:|---:|---:|---:|---|---:|---:|
+| TabPFN-3.5 | **0.71838** | **0.38817** | **0.45025** | **0.14365** | NVIDIA L4 | 121.77 | 55.40 |
+| Tuned LightGBM | 0.71261 | 0.38072 | 0.45313 | 0.14449 | CPU | 528.38 | 3.29 |
+| RealMLP | 0.70856 | 0.37257 | 0.45542 | 0.14527 | NVIDIA T4 | 818.04 | 0.29 |
+| Default LightGBM | 0.70650 | 0.36522 | 0.45661 | 0.14587 | CPU | 4.39 | 0.17 |
+
+TabPFN-3.5 led all four metrics. Compared with tuned LightGBM, it gained
+0.00576 ROC-AUC (paired bootstrap 95% CI 0.00303 to 0.00843) and reduced log
+loss by 0.00288 (95% CI 0.00161 to 0.00416). TabPFN used all 75,000 context
+rows and peaked at 8.41 GiB of GPU memory. Tuned LightGBM scored the test set
+about 17× faster on the recorded Colab runtimes.
 
 ## Scientific contract
 
